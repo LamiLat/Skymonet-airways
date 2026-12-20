@@ -16,7 +16,7 @@ Airline booking system built two ways: a web app on Google Cloud and a no-code A
 Python, Google Cloud (Compute Engine, Cloud Storage), Gunicorn, Antigravity, Gemini Enterprise
 
 ## Slides
-[View the presentation](SkyMonet_Slides.pdf)
+[View the presentation](SkyMonet_slides.pdf)
 
 ## Status
 The live site was shut down after the final presentation to avoid Cloud Costs.
