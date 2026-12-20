@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Booking Confirmed ({{ booking.reference }}) — SkyMonét Airways{% endblock %}
+
+{% block content %}
+<div class="container page-wrap">
+  <ol class="stepper" aria-label="Booking progress">
+    <li class="step step-done"><span>✓</span> Select Flight</li>
+    <li class="step step-done"><span>✓</span> Choose Seats</li>
+    <li class="step step-done"><span>✓</span> Meal Service</li>
+    <li class="step step-done"><span>✓</span> Passenger Details</li>
+    <li class="step step-active"><span>5</span> Confirmation</li>
+  </ol>
+
+  <div class="card confirmation-card">
+    <div class="confirmation-banner">
+      <div>
+        <p class="eyebrow">Reservation Confirmed</p>
+        <h1>Thank You for Flying SkyMonét</h1>
+      </div>
+      <div class="pnr-box">
+        <span class="pnr-label">Booking Reference</span>
+        <strong class="pnr-code">{{ booking.reference }}</strong>
+      </div>
+    </div>
+
+    <div class="confirmation-body">
+      <div class="itinerary-grid">
+        <div>
+          <span class="meta-label">Flight</span>
+          <strong>{{ booking.flight_no }} · {{ booking.aircraft }}</strong>
+        </div>
+        <div>
+          <span class="meta-label">Route</span>
+          <strong>{{ booking.origin_city }} ({{ booking.origin }}) → {{ booking.destination_city }} ({{ booking.destination }})</strong>
+        </div>
+        <div>
+          <span class="meta-label">Departure</span>
+          <strong>{{ booking.flight_date }} at {{ booking.depart_time }}</strong>
+        </div>
+        <div>
+          <span class="meta-label">Contact Email</span>
+          <strong>{{ booking.contact_email }}</strong>
+        </div>
+      </div>
+
+      <h2 class="manifest-heading">Passenger Manifest</h2>
+      <div class="table-wrap">
+        <table class="manifest-table">
+          <thead>
+            <tr>
+              <th>Passenger</th>
+              <th>Seat</th>
+              <th>Cabin</th>
+              <th>Meal</th>
+              <th>Fare</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for pax in booking.passengers %}
+              <tr>
+                <td>{{ pax.first_name }} {{ pax.last_name }}</td>
+                <td><span class="seat-chip">{{ pax.seat }}</span></td>
+                <td>{{ pax.cabin.title() }}</td>
+                <td>{{ pax.meal }}</td>
+                <td>${{ pax.fare_usd }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+          <tfoot>
+            <tr>
+              <th colspan="4">Total Paid</th>
+              <th>${{ booking.total_fare_usd }}</th>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <div class="confirmation-actions">
+        <a class="btn btn-primary" href="{{ url_for('manage') }}">Manage This Booking</a>
+        <a class="btn btn-outline" href="{{ url_for('index') }}">Book Another Flight</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

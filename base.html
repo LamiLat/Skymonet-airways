@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}SkyMonét Airways{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="{{ url_for('index') }}">
+        <span class="brand-crest" aria-hidden="true">SM</span>
+        <span class="brand-text">
+          <span class="brand-name">SkyMonét Airways</span>
+          <span class="brand-tagline">Atlanta Hub · Boutique Aviation</span>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a class="nav-link" href="{{ url_for('index') }}">Book Flight</a>
+        <a class="nav-link nav-link-outline" href="{{ url_for('manage') }}">Manage Booking</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="container flash-stack" role="status" aria-live="polite">
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong class="footer-brand">SkyMonét Airways</strong>
+        <span class="footer-sep">·</span>
+        <span>Hartsfield-Jackson Atlanta Hub (ATL)</span>
+      </div>
+      <div class="footer-meta">Boutique Domestic Service · A220-300 &amp; A321neo Fleet</div>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/booking.js') }}" defer></script>
+</body>
+</html>

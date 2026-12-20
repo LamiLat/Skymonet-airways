@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Manage Booking — SkyMonét Airways{% endblock %}
+
+{% block content %}
+<div class="container page-wrap">
+  <div class="manage-grid">
+    <section class="card form-card">
+      <p class="eyebrow eyebrow-dark">Self-Service</p>
+      <h1>Manage Your Booking</h1>
+      <p class="card-subtitle">Enter your 6-character booking reference and the last name of any passenger on the itinerary.</p>
+
+      <form action="{{ url_for('manage') }}" method="post" class="stacked-form" novalidate>
+        {{ form.hidden_tag() }}
+        <div class="field">
+          <label for="{{ form.reference.id }}">Booking Reference</label>
+          {{ form.reference(class_="text-input text-upper", placeholder="e.g. SKM4Q7", maxlength="6") }}
+          {% if form.reference.errors %}
+            <p class="field-error">{{ form.reference.errors[0] }}</p>
+          {% endif %}
+        </div>
+
+        <div class="field">
+          <label for="{{ form.last_name.id }}">Passenger Last Name</label>
+          {{ form.last_name(class_="text-input", placeholder="e.g. Mercer", maxlength="50") }}
+          {% if form.last_name.errors %}
+            <p class="field-error">{{ form.last_name.errors[0] }}</p>
+          {% endif %}
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Find Booking</button>
+      </form>
+    </section>
+
+    <section class="card manage-result-card">
+      {% if booking %}
+        <div class="manage-header">
+          <div>
+            <span class="meta-label">Reference</span>
+            <h2>{{ booking.reference }}</h2>
+          </div>
+          <span class="status-pill status-{{ booking.status|lower }}">{{ booking.status }}</span>
+        </div>
+
+        <div class="itinerary-grid">
+          <div>
+            <span class="meta-label">Flight</span>
+            <strong>{{ booking.flight_no }} · {{ booking.aircraft }}</strong>
+          </div>
+          <div>
+            <span class="meta-label">Route</span>
+            <strong>{{ booking.origin }} → {{ booking.destination }}</strong>
+          </div>
+          <div>
+            <span class="meta-label">Schedule</span>
+            <strong>{{ booking.flight_date }} · {{ booking.depart_time }} – {{ booking.arrive_time }}</strong>
+          </div>
+          <div>
+            <span class="meta-label">Total Fare</span>
+            <strong>${{ booking.total_fare_usd }}</strong>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="manifest-table">
+            <thead>
+              <tr>
+                <th>Passenger</th>
+                <th>Seat</th>
+                <th>Cabin</th>
+                <th>Meal</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for pax in booking.passengers %}
+                <tr>
+                  <td>{{ pax.first_name }} {{ pax.last_name }}</td>
+                  <td><span class="seat-chip">{{ pax.seat }}</span></td>
+                  <td>{{ pax.cabin.title() }}</td>
+                  <td>{{ pax.meal }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="manage-actions">
+          {% if booking.status == 'CONFIRMED' %}
+            <form action="{{ url_for('manage_cancel') }}" method="post" class="confirm-cancel-form">
+              {{ cancel_form.hidden_tag() }}
+              <button type="submit" class="btn btn-danger">Cancel Booking</button>
+            </form>
+          {% else %}
+            <p class="cancelled-note">Cancelled on {{ booking.cancelled_at }}. Your seats have been released.</p>
+          {% endif %}
+          <a class="btn btn-outline" href="{{ url_for('manage', clear=1) }}">Look Up Another</a>
+        </div>
+      {% else %}
+        <div class="empty-manage">
+          <h2>Retrieve an Itinerary</h2>
+          <p>Look up your reservation to review seat assignments, dining preferences, or cancel your trip and release your seats.</p>
+        </div>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

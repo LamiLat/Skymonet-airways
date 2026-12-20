@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Select Seats ({{ flight.flight_no }}) — SkyMonét Airways{% endblock %}
+
+{% block content %}
+<div class="container page-wrap">
+  <ol class="stepper" aria-label="Booking progress">
+    <li class="step step-done"><span>✓</span> Select Flight</li>
+    <li class="step step-active"><span>2</span> Choose Seats</li>
+    <li class="step"><span>3</span> Meal Service</li>
+    <li class="step"><span>4</span> Passenger Details</li>
+    <li class="step"><span>5</span> Confirmation</li>
+  </ol>
+
+  <div class="booking-grid">
+    <section class="card seat-map-card">
+      <div class="card-title-row">
+        <div>
+          <p class="eyebrow eyebrow-dark">{{ flight.flight_no }} · {{ flight.aircraft }} · {{ flight_date }}</p>
+          <h1>Select {{ passengers }} Seat{% if passengers != 1 %}s{% endif %}</h1>
+        </div>
+        <div class="seat-legend">
+          <span class="legend-item"><i class="swatch swatch-business"></i> Business (Rows 1–3 · ${{ flight.business_fare_usd }})</span>
+          <span class="legend-item"><i class="swatch swatch-economy"></i> Economy (Rows 4–{{ max_rows }} · ${{ flight.economy_fare_usd }})</span>
+          <span class="legend-item"><i class="swatch swatch-selected"></i> Selected</span>
+          <span class="legend-item"><i class="swatch swatch-occupied"></i> Occupied</span>
+        </div>
+      </div>
+
+      <div id="seat-map"
+           class="seat-map"
+           data-required-seats="{{ passengers }}"
+           data-economy-fare="{{ flight.economy_fare_usd }}"
+           data-business-fare="{{ flight.business_fare_usd }}">
+        <div class="cabin-banner cabin-banner-business">Business Class · Rows 1–3 (${{ flight.business_fare_usd }}/seat)</div>
+        <div class="col-headers" aria-hidden="true">
+          <span>A</span><span>B</span><span>C</span>
+          <span class="aisle-gap"></span>
+          <span>D</span><span>E</span><span>F</span>
+        </div>
+
+        {% for row_num in range(1, max_rows + 1) %}
+          {% if row_num == 4 %}
+            <div class="cabin-banner cabin-banner-economy">Main Cabin Economy · Rows 4–{{ max_rows }} (${{ flight.economy_fare_usd }}/seat)</div>
+          {% endif %}
+          {% set is_business = row_num in business_rows %}
+          <div class="seat-row {% if is_business %}seat-row-business{% endif %}">
+            {% for col in seat_columns %}
+              {% if col == 'D' %}
+                <span class="aisle-num">{{ row_num }}</span>
+              {% endif %}
+              {% set seat_code = row_num|string ~ col %}
+              {% set is_taken = seat_code in booked_seats %}
+              {% set is_preselected = seat_code in preselected %}
+              <button
+                type="button"
+                class="seat-btn {% if is_business %}seat-business{% else %}seat-economy{% endif %}{% if is_taken %} seat-occupied{% endif %}{% if is_preselected %} seat-selected{% endif %}"
+                data-seat="{{ seat_code }}"
+                data-cabin="{% if is_business %}Business{% else %}Economy{% endif %}"
+                data-fare="{% if is_business %}{{ flight.business_fare_usd }}{% else %}{{ flight.economy_fare_usd }}{% endif %}"
+                {% if is_taken %}disabled aria-label="Seat {{ seat_code }} occupied"{% else %}aria-label="Seat {{ seat_code }} {% if is_business %}Business{% else %}Economy{% endif %}"{% endif %}
+              >{{ seat_code }}</button>
+            {% endfor %}
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <aside class="card summary-card">
+      <h2>Flight Summary</h2>
+      <p class="summary-route">{{ flight.origin }} ({{ flight.origin_city }}) → {{ flight.destination }} ({{ flight.destination_city }})</p>
+      <p class="summary-meta">{{ flight_date }} · {{ flight.depart_time }} – {{ flight.arrive_time }} · {{ flight.duration_min | format_duration }}</p>
+
+      <div class="summary-divider"></div>
+
+      <div class="selection-status">
+        <div class="status-line">
+          <span>Selected Seats</span>
+          <strong id="seat-counter">0 / {{ passengers }}</strong>
+        </div>
+        <div id="selected-seat-list" class="selected-pills">
+          <span class="muted-hint">Click seats on the cabin map to assign passengers.</span>
+        </div>
+        <div class="status-line total-line">
+          <span>Estimated Total</span>
+          <strong id="live-total-fare">$0</strong>
+        </div>
+      </div>
+
+      <form action="{{ url_for('book_seats') }}" method="post" id="seat-form">
+        {{ form.hidden_tag() }}
+        <div class="summary-actions">
+          <button type="submit" id="seat-continue-btn" class="btn btn-primary btn-block" disabled>
+            Continue to Meal Selection
+          </button>
+          <a class="btn btn-outline btn-block"
+             href="{{ url_for('search', origin=flight.origin, destination=flight.destination, date=flight_date, passengers=passengers) }}">
+            Back to Flights
+          </a>
+        </div>
+      </form>
+    </aside>
+  </div>
+</div>
+{% endblock %}

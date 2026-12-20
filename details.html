@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Passenger Details — SkyMonét Airways{% endblock %}
+
+{% block content %}
+<div class="container page-wrap">
+  <ol class="stepper" aria-label="Booking progress">
+    <li class="step step-done"><span>✓</span> Select Flight</li>
+    <li class="step step-done"><span>✓</span> Choose Seats</li>
+    <li class="step step-done"><span>✓</span> Meal Service</li>
+    <li class="step step-active"><span>4</span> Passenger Details</li>
+    <li class="step"><span>5</span> Confirmation</li>
+  </ol>
+
+  <div class="booking-grid">
+    <section class="card form-card">
+      <p class="eyebrow eyebrow-dark">Traveler Information</p>
+      <h1>Passenger Details</h1>
+      <p class="card-subtitle">Enter traveler names exactly as shown on government-issued ID (2–50 letters, spaces, hyphens, or apostrophes).</p>
+
+      <form action="{{ url_for('book_details') }}" method="post" class="stacked-form" novalidate>
+        {{ form.hidden_tag() }}
+
+        <div class="field">
+          <label for="{{ form.contact_email.id }}">Confirmation Email Address</label>
+          {{ form.contact_email(class_="text-input", placeholder="traveler@example.com", maxlength="254") }}
+          {% if form.contact_email.errors %}
+            <p class="field-error">{{ form.contact_email.errors[0] }}</p>
+          {% endif %}
+        </div>
+
+        {% for item in passenger_items %}
+          {% set pax_form = form.passengers[loop.index0] %}
+          <fieldset class="pax-fieldset">
+            <legend>
+              Passenger {{ item.index }} · Seat {{ item.seat }} ({{ item.cabin }}) · {{ item.meal }}
+            </legend>
+            <div class="form-grid form-grid-2">
+              <div class="field">
+                <label for="{{ pax_form.first_name.id }}">First Name</label>
+                {{ pax_form.first_name(class_="text-input", maxlength="50", autocomplete="given-name") }}
+                {% if pax_form.first_name.errors %}
+                  <p class="field-error">{{ pax_form.first_name.errors[0] }}</p>
+                {% endif %}
+              </div>
+              <div class="field">
+                <label for="{{ pax_form.last_name.id }}">Last Name</label>
+                {{ pax_form.last_name(class_="text-input", maxlength="50", autocomplete="family-name") }}
+                {% if pax_form.last_name.errors %}
+                  <p class="field-error">{{ pax_form.last_name.errors[0] }}</p>
+                {% endif %}
+              </div>
+            </div>
+          </fieldset>
+        {% endfor %}
+
+        <div class="form-actions">
+          <a class="btn btn-outline" href="{{ url_for('book_meals') }}">← Change Meals</a>
+          <button type="submit" class="btn btn-primary">Confirm &amp; Issue Booking</button>
+        </div>
+      </form>
+    </section>
+
+    <aside class="card summary-card">
+      <h2>Itinerary Summary</h2>
+      <p class="summary-route">{{ flight.flight_no }} · {{ flight.origin }} → {{ flight.destination }}</p>
+      <p class="summary-meta">{{ flight_date }} · {{ flight.depart_time }} – {{ flight.arrive_time }}</p>
+
+      <div class="summary-divider"></div>
+
+      <ul class="summary-pax-list">
+        {% for item in passenger_items %}
+          <li>
+            <span>Pax {{ item.index }} · {{ item.seat }} ({{ item.cabin }}) · {{ item.meal }}</span>
+            <strong>${{ item.fare_usd }}</strong>
+          </li>
+        {% endfor %}
+      </ul>
+
+      <div class="summary-divider"></div>
+      <div class="status-line total-line">
+        <span>Total Due</span>
+        <strong>${{ total_fare }}</strong>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

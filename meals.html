@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Meal Selection — SkyMonét Airways{% endblock %}
+
+{% block content %}
+<div class="container page-wrap">
+  <ol class="stepper" aria-label="Booking progress">
+    <li class="step step-done"><span>✓</span> Select Flight</li>
+    <li class="step step-done"><span>✓</span> Choose Seats</li>
+    <li class="step step-active"><span>3</span> Meal Service</li>
+    <li class="step"><span>4</span> Passenger Details</li>
+    <li class="step"><span>5</span> Confirmation</li>
+  </ol>
+
+  <div class="booking-grid">
+    <section class="card form-card">
+      <p class="eyebrow eyebrow-dark">In-Flight Dining · {{ flight.flight_no }} on {{ flight_date }}</p>
+      <h1>Select Complimentary Meal Service</h1>
+      <p class="card-subtitle">Curated Georgia-inspired dining prepared fresh for every passenger.</p>
+
+      <form action="{{ url_for('book_meals') }}" method="post" class="stacked-form">
+        {{ form.hidden_tag() }}
+
+        {% for item in seat_summaries %}
+          {% set meal_field = form.meals[loop.index0] %}
+          <div class="pax-meal-box">
+            <div class="pax-meal-header">
+              <div>
+                <strong>Passenger {{ item.index }}</strong>
+                <span class="seat-chip">{{ item.seat }}</span>
+                <span class="cabin-chip">{{ item.cabin }}</span>
+              </div>
+              <strong>${{ item.fare_usd }}</strong>
+            </div>
+
+            <div class="field">
+              <label for="{{ meal_field.id }}">Meal Preference</label>
+              {{ meal_field(class_="select-input") }}
+              {% if meal_field.errors %}
+                <p class="field-error">{{ meal_field.errors[0] }}</p>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+
+        <div class="form-actions">
+          <a class="btn btn-outline"
+             href="{{ url_for('book_seats', flight_no=flight.flight_no, date=flight_date, passengers=seat_summaries|length) }}">
+            ← Change Seats
+          </a>
+          <button type="submit" class="btn btn-primary">Continue to Passenger Details</button>
+        </div>
+      </form>
+    </section>
+
+    <aside class="card summary-card">
+      <h2>Dining Menu</h2>
+      <ul class="menu-notes">
+        <li><strong>Standard:</strong> Herb-roasted chicken, seasonal greens, warm artisan roll.</li>
+        <li><strong>Vegetarian:</strong> Wild mushroom risotto with roasted asparagus.</li>
+        <li><strong>Vegan:</strong> Charred cauliflower &amp; farro bowl with citrus tahini.</li>
+        <li><strong>Halal:</strong> Certified spiced lamb medallion with saffron rice.</li>
+        <li><strong>Gluten-free:</strong> Grilled Atlantic salmon with herb quinoa.</li>
+      </ul>
+      <div class="summary-divider"></div>
+      <div class="status-line total-line">
+        <span>Total Fare</span>
+        <strong>${{ total_fare }}</strong>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

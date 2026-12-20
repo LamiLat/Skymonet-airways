@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}SkyMonét Airways — Boutique Flights from Atlanta{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container hero-inner">
+    <p class="eyebrow">Atlanta's Boutique Carrier</p>
+    <h1>Elevated Domestic Travel,<br>Rooted in Atlanta.</h1>
+    <p class="hero-subtitle">
+      Nonstop flights aboard our modern A220-300 and A321neo fleet, with curated cabins and complimentary dining selections.
+    </p>
+  </div>
+</section>
+
+<section class="container search-card-wrap">
+  <div class="card search-card">
+    <h2 class="card-heading">Search Flights</h2>
+    <form action="{{ url_for('search') }}" method="get" class="search-form">
+      <div class="form-grid form-grid-4">
+        <div class="field">
+          <label for="origin">From</label>
+          <select id="origin" name="origin" required>
+            {% for ap in airports %}
+              <option value="{{ ap.code }}" {% if ap.code == 'ATL' %}selected{% endif %}>
+                {{ ap.city }} ({{ ap.code }})
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="destination">To</label>
+          <select id="destination" name="destination" required>
+            {% for ap in airports %}
+              <option value="{{ ap.code }}" {% if ap.code == 'MIA' %}selected{% endif %}>
+                {{ ap.city }} ({{ ap.code }})
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="date">Departure Date</label>
+          <input id="date" name="date" type="date" min="{{ min_date }}" value="{{ default_date }}" required>
+        </div>
+
+        <div class="field">
+          <label for="passengers">Passengers</label>
+          <select id="passengers" name="passengers" required>
+            {% for count in range(1, 10) %}
+              <option value="{{ count }}">{{ count }} {% if count == 1 %}Passenger{% else %}Passengers{% endif %}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="form-grid form-grid-3 filter-row">
+        <div class="field">
+          <label for="max_price">Max Economy Fare (USD, optional)</label>
+          <input id="max_price" name="max_price" type="number" min="1" max="10000" placeholder="e.g. 250">
+        </div>
+
+        <div class="field">
+          <label for="depart_before">Depart Before (optional)</label>
+          <input id="depart_before" name="depart_before" type="time">
+        </div>
+
+        <div class="field field-submit">
+          <button type="submit" class="btn btn-primary btn-block">Search Flights</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="container section-block">
+  <div class="section-header">
+    <div>
+      <p class="eyebrow eyebrow-dark">Signature Departures</p>
+      <h2>Nonstop from Atlanta (ATL)</h2>
+    </div>
+    <a class="text-link" href="{{ url_for('manage') }}">Already booked? Manage booking →</a>
+  </div>
+
+  <div class="route-grid">
+    {% for route in featured_routes %}
+      <a class="card route-card" href="{{ url_for('search', origin=route.origin, destination=route.destination, date=default_date, passengers=1) }}">
+        <div class="route-card-top">
+          <span class="flight-badge">{{ route.flight_no }}</span>
+          <span class="aircraft-tag">{{ route.aircraft }}</span>
+        </div>
+        <div class="route-cities">
+          <span class="code">{{ route.origin }}</span>
+          <span class="route-arrow">→</span>
+          <span class="code">{{ route.destination }}</span>
+        </div>
+        <p class="route-sub">{{ route.origin_city }} to {{ route.destination_city }}</p>
+        <div class="route-card-bottom">
+          <span>{{ route.depart_time }} · {{ route.duration_min | format_duration }}</span>
+          <strong class="fare-highlight">From ${{ route.economy_fare_usd }}</strong>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

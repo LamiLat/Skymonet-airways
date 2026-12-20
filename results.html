@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}Select Flight — SkyMonét Airways{% endblock %}
+
+{% block content %}
+<div class="container page-wrap">
+  <ol class="stepper" aria-label="Booking progress">
+    <li class="step step-active"><span>1</span> Select Flight</li>
+    <li class="step"><span>2</span> Choose Seats</li>
+    <li class="step"><span>3</span> Meal Service</li>
+    <li class="step"><span>4</span> Passenger Details</li>
+    <li class="step"><span>5</span> Confirmation</li>
+  </ol>
+
+  <div class="card refine-card">
+    <form action="{{ url_for('search') }}" method="get" class="refine-form">
+      <div class="field">
+        <label for="origin">From</label>
+        <select id="origin" name="origin" required>
+          {% for ap in airports %}
+            <option value="{{ ap.code }}" {% if ap.code == query.origin %}selected{% endif %}>
+              {{ ap.city }} ({{ ap.code }})
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="destination">To</label>
+        <select id="destination" name="destination" required>
+          {% for ap in airports %}
+            <option value="{{ ap.code }}" {% if ap.code == query.destination %}selected{% endif %}>
+              {{ ap.city }} ({{ ap.code }})
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="date">Date</label>
+        <input id="date" name="date" type="date" min="{{ min_date }}" value="{{ query.date }}" required>
+      </div>
+
+      <div class="field">
+        <label for="passengers">Passengers</label>
+        <select id="passengers" name="passengers" required>
+          {% for count in range(1, 10) %}
+            <option value="{{ count }}" {% if query.passengers == count|string %}selected{% endif %}>{{ count }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="max_price">Max Price ($)</label>
+        <input id="max_price" name="max_price" type="number" min="1" max="10000" value="{{ query.max_price }}" placeholder="Any">
+      </div>
+
+      <div class="field">
+        <label for="depart_before">Depart Before</label>
+        <input id="depart_before" name="depart_before" type="time" value="{{ query.depart_before }}">
+      </div>
+
+      <div class="field field-submit">
+        <button type="submit" class="btn btn-secondary">Update Search</button>
+      </div>
+    </form>
+  </div>
+
+  {% if errors %}
+    <div class="card error-box" role="alert">
+      <h2>Please adjust your search</h2>
+      <ul>
+        {% for err in errors %}
+          <li>{{ err }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% else %}
+    <div class="results-header">
+      <h1>{{ query.origin }} → {{ query.destination }}</h1>
+      <p>{{ query.date }} · {{ query.passengers }} passenger{% if query.passengers != '1' %}s{% endif %} · {{ flights|length }} flight{% if flights|length != 1 %}s{% endif %} available</p>
+    </div>
+
+    {% if flights %}
+      <div class="flight-list">
+        {% for flight in flights %}
+          <article class="card flight-card">
+            <div class="flight-main">
+              <div class="flight-meta-row">
+                <span class="flight-badge">{{ flight.flight_no }}</span>
+                <span class="aircraft-tag">{{ flight.aircraft }}</span>
+                <span class="schedule-tag">{{ flight.days }}</span>
+                <span class="seats-left {% if flight.seats_left <= 15 %}seats-low{% endif %}">
+                  {{ flight.seats_left }} seats left
+                </span>
+              </div>
+
+              <div class="flight-timeline">
+                <div class="time-point">
+                  <strong class="time-big">{{ flight.depart_time }}</strong>
+                  <span class="airport-label">{{ flight.origin }} · {{ flight.origin_city }}</span>
+                </div>
+                <div class="duration-bar">
+                  <span class="duration-text">{{ flight.duration_min | format_duration }}</span>
+                  <span class="duration-line"></span>
+                  <span class="nonstop-text">Nonstop</span>
+                </div>
+                <div class="time-point time-point-right">
+                  <strong class="time-big">{{ flight.arrive_time }}</strong>
+                  <span class="airport-label">{{ flight.destination }} · {{ flight.destination_city }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flight-fares">
+              <div class="fare-tier">
+                <span class="tier-label">Economy</span>
+                <strong class="tier-price">${{ flight.economy_fare_usd }}</strong>
+              </div>
+              <div class="fare-tier fare-tier-business">
+                <span class="tier-label">Business</span>
+                <strong class="tier-price">${{ flight.business_fare_usd }}</strong>
+              </div>
+              <a class="btn btn-primary"
+                 href="{{ url_for('book_seats', flight_no=flight.flight_no, date=query.date, passengers=query.passengers) }}">
+                Select Seats
+              </a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="card empty-state">
+        <h2>No matching flights found</h2>
+        <p>Try clearing your price or departure-time filters, or choose another travel date (some routes operate Mon–Fri or Fri–Sun only).</p>
+        <a class="btn btn-outline" href="{{ url_for('index') }}">Start a New Search</a>
+      </div>
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}
