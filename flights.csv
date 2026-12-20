@@ -1,0 +1,24 @@
+flight_no,origin,origin_city,destination,destination_city,depart_time,arrive_time,duration_min,days,aircraft,economy_fare_usd,business_fare_usd,seats_total
+SM101,ATL,Atlanta,MIA,Miami,07:15,09:10,115,Daily,A220-300,129,349,120
+SM103,ATL,Atlanta,MIA,Miami,13:40,15:35,115,Daily,A220-300,109,319,120
+SM105,ATL,Atlanta,MIA,Miami,18:30,20:25,115,Daily,A220-300,89,289,120
+SM201,ATL,Atlanta,JFK,New York,06:45,09:00,135,Daily,A321neo,189,529,180
+SM203,ATL,Atlanta,JFK,New York,12:20,14:35,135,Daily,A321neo,159,479,180
+SM205,ATL,Atlanta,JFK,New York,19:10,21:25,135,Daily,A321neo,139,449,180
+SM301,ATL,Atlanta,LAX,Los Angeles,08:00,10:05,305,Daily,A321neo,279,899,180
+SM303,ATL,Atlanta,LAX,Los Angeles,16:15,18:20,305,Daily,A321neo,249,849,180
+SM305,ATL,Atlanta,LAX,Los Angeles,20:45,22:50,305,Daily,A321neo,219,799,180
+SM401,ATL,Atlanta,ORD,Chicago,09:30,10:35,125,Daily,A220-300,149,399,120
+SM403,ATL,Atlanta,ORD,Chicago,17:45,18:50,125,Daily,A220-300,119,369,120
+SM501,ATL,Atlanta,DFW,Dallas,10:10,11:35,145,Daily,A220-300,159,419,120
+SM503,ATL,Atlanta,DFW,Dallas,15:30,16:55,145,Daily,A220-300,139,389,120
+SM601,ATL,Atlanta,BOS,Boston,07:50,10:20,150,Mon-Fri,A321neo,199,559,180
+SM603,ATL,Atlanta,BOS,Boston,18:05,20:35,150,Daily,A321neo,169,519,180
+SM701,ATL,Atlanta,MCO,Orlando,11:00,12:30,90,Daily,A220-300,99,279,120
+SM703,ATL,Atlanta,MCO,Orlando,16:40,18:10,90,Daily,A220-300,79,249,120
+SM801,ATL,Atlanta,SEA,Seattle,08:25,10:55,330,Daily,A321neo,299,949,180
+SM901,ATL,Atlanta,DEN,Denver,14:05,15:40,215,Daily,A220-300,189,529,120
+SM951,ATL,Atlanta,LAS,Las Vegas,17:20,18:45,265,Fri-Sun,A321neo,229,699,180
+SM102,MIA,Miami,ATL,Atlanta,10:30,12:25,115,Daily,A220-300,119,339,120
+SM202,JFK,New York,ATL,Atlanta,10:15,12:45,150,Daily,A321neo,169,499,180
+SM302,LAX,Los Angeles,ATL,Atlanta,11:30,19:00,270,Daily,A321neo,259,869,180
